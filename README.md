@@ -36,8 +36,11 @@ npm run preview
 En **`src/data/portfolio.ts`**:
 
 - `nflGames`: Rank 'Em Rush, Shake & Break, Before the Snap.
-- `vibraGames`: Carnaval Alegría, Condorito, Goleada Millonaria, Sic Bo.
-- `blazeShowcase`: dos casos base de arquitectura/juegos.
+- `vibraGames`: los 10 juegos de Vibra (slots, mesa y quick games).
+- `blazeShowcase`: Gaming Platform, Interactive Games, Double y MultiCap.
+- Cada ficha (`WorkItem`) se muestra en la ventana del proyecto en este orden: empresa · `kind`, título, `short` (overview), `role`, `contributions` (3–6 aportes propios), `highlights` (chips de ingeniería) y `stack` (solo tecnologías confirmadas para ese proyecto).
+- `sharedSystems`: el motor de slots compartido y la librería de quick games. Se describen una sola vez; cada juego que tiene `sharedSystem` muestra ese resumen y los otros juegos construidos sobre él.
+- `categoryCompany`: nombre de la empresa por sección. `company` en una ficha lo reemplaza (por ejemplo, MultiCap).
 - `links`: correo, videos originales y demos públicas.
 - `zukProject`: proyecto personal ZÜK (textos, cifras, capturas, controles).
 - `companyStacks`: stack de tecnologías de cada empresa (NFL, Vibra, Blaze), tomado del CV.
@@ -46,7 +49,7 @@ En **`src/data/portfolio.ts`**:
 
 Para modificar los textos de portada, resumen de perfil y secciones, edita `src/App.tsx`.
 
-> Los aportes de cada juego se presentan a nivel de ingeniería, basados en tu CV y lo que compartiste. Conviene afinar cada ficha con tus contribuciones exactas antes de enviar la URL al reclutador.
+> Los aportes de cada juego describen tu trabajo individual de ingeniería (implementación, animación, integración, backend y librerías compartidas), no el diseño completo del juego ni todo el arte. Las descripciones de los juegos de Vibra salen de sus páginas públicas en vibrags.com. Antes de agregar una tecnología a `stack`, confirma que la usaste en ese proyecto.
 
 ## Publicar en Vercel
 

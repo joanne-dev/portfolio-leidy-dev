@@ -596,3 +596,12 @@ html,body{overflow-x:clip}
 .site-nav::before{z-index:1;clip-path:inset(0 calc(100% - var(--scroll-progress,0) * 100%) 0 0)}
 /* Header caption: two fixed lines, "SR. FULLSTACK DEV/" and "GAME ENGINEER". */
 .brand-caption{max-width:none;white-space:nowrap}
+
+/* Case-study modal: engineering highlights (dashed chips, so they read apart from the solid tech badges)
+   and the shared-architecture callout for games built on a shared Vibra library. */
+.modal-highlights{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0 0;padding:0;list-style:none}
+.modal-highlights li{border:1px dashed #5f9a9c;background:#15262d;color:var(--aqua);padding:5px 9px;font:600 var(--fs-pixel-xs)/1.2 var(--font-pixel);letter-spacing:.03em}
+.modal-shared{margin-top:24px;padding:13px 15px 14px;background:#221d3b;border-left:4px solid var(--violet)}
+.modal-shared .modal-label{margin-top:0;color:var(--violet)}
+.modal-shared p{margin-top:9px;font-size:var(--fs-text-sm);line-height:1.6;color:#c8c5d7}
+.modal-shared .modal-shared__also{font:600 var(--fs-pixel-xs)/1.35 var(--font-pixel);letter-spacing:.04em;color:#e3dcf7}
