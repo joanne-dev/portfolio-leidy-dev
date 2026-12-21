@@ -84,6 +84,15 @@ export function StoryDeck() {
   }, [stopped, total])
 
   const go = (next: number) => { elapsed.current = 0; setIndex((next + total) % total) }
+  // Resuming moves straight to the next chapter so the change is visible, and drops the
+  // hover/focus hold left by the click itself (it comes back when the pointer re-enters).
+  const toggle = () => {
+    if (!paused) { setPaused(true); return }
+    setPaused(false)
+    setHovered(false)
+    setFocused(false)
+    go(index + 1)
+  }
   const pad = (n: number) => String(n).padStart(2, '0')
 
   return (
@@ -94,7 +103,7 @@ export function StoryDeck() {
       aria-label="My story as a developer"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={event => { if (event.target.matches(':focus-visible')) setFocused(true) }}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}
     >
       <div className="story-screen" aria-live={stopped ? 'polite' : 'off'}>
@@ -129,7 +138,7 @@ export function StoryDeck() {
               onClick={() => go(i)}
             />
           ))}
-          <button type="button" className="story-toggle" aria-label={paused ? 'Play story' : 'Pause story'} onClick={() => setPaused(p => !p)}>
+          <button type="button" className="story-toggle" aria-label={paused ? 'Play story' : 'Pause story'} onClick={toggle}>
             {paused ? <Play size={14} /> : <span className="story-toggle__pause" aria-hidden="true" />}
           </button>
         </div>

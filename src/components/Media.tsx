@@ -43,7 +43,7 @@ export function GameCard({ item, onOpen }: { item: WorkItem; onOpen: (item: Work
         {item.status === 'demo-pending' && <span className="game-card__pending">DEMO PENDING</span>}
         <span className="game-card__action">{hasVideo ? <Play size={17} /> : <span>↗</span>}</span>
       </div>
-      <div className="game-card__bottom"><div><span className="game-card__kind">{item.kind}</span><h3>{item.title}</h3></div><span className="game-card__arrow">▶</span></div>
+      <div className="game-card__bottom"><div><span className="game-card__kind">{item.kind}</span><h3>{item.title}</h3></div></div>
     </button>
   )
 }

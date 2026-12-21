@@ -185,7 +185,7 @@ export interface ZukShot {
 
 export const zukProject = {
   title: 'ZÜK: Lost on Earth',
-  status: 'IN DEVELOPMENT · LEVEL 1 PLAYABLE',
+  status: 'IN DEVELOPMENT · CHAPTER 1 OF 5',
   short:
     'A cinematic pixel-art adventure platformer that I design and build on my own. Zük, a curious and slightly unsettling alien, crash-lands in a forest at night and has to recover his scattered belongings before humans find him.',
   role: 'Solo developer: game design, narrative, engineering and procedural art',
@@ -213,12 +213,14 @@ export const zukProject = {
     'Playwright smoke tests drive the real keyboard pipeline from boot to level completion',
   ],
   stack: ['PixiJS 8', 'XState 5', 'TypeScript', 'Vite', 'Vitest', 'Playwright', 'Web Audio'],
-  controls: [
-    { keys: 'A / D', action: 'Move' },
-    { keys: 'Space', action: 'Jump' },
-    { keys: 'Shift', action: 'Run' },
-    { keys: 'E', action: 'Inspect' },
-  ],
+  /** Five-chapter campaign from the game design docs; only Chapter I is being built so far. */
+  campaign: [
+    { numeral: 'I', title: 'The Crash Site', state: 'building' },
+    { numeral: 'II', title: 'Hostile Civilization', state: 'locked' },
+    { numeral: 'III', title: 'The Captives', state: 'locked' },
+    { numeral: 'IV', title: 'The Ancestors', state: 'locked' },
+    { numeral: 'V', title: 'The Architecture of Reality', state: 'locked' },
+  ] satisfies { numeral: string; title: string; state: 'building' | 'locked' }[],
 }
 
 /** Drawings from instagram.com/leidyjoanne_art for the "Realistic Art" card (public/media/art/, 480×600 crops). */

@@ -89,9 +89,9 @@ export function ZukSection() {
             <div className="zuk-screen__media">
               {hasVideo
                 ? <video ref={videoRef} src={zukProject.video} poster={zukProject.cover} muted loop playsInline controls preload="metadata" aria-label="ZÜK: Lost on Earth gameplay video" />
-                : <img src={zukProject.cover} alt="ZÜK: Lost on Earth title screen: the Level 1 menu beside Zük in a moonlit forest" />}
+                : <img src={zukProject.cover} alt="ZÜK: Lost on Earth title screen: the Chapter 1 menu beside Zük in a moonlit forest" />}
             </div>
-            <figcaption className="zuk-screen__foot"><span>LEVEL 1 · THE CRASH SITE</span><span>PIXIJS 8 + XSTATE 5</span></figcaption>
+            <figcaption className="zuk-screen__foot"><span>CHAPTER 1 · THE CRASH SITE</span><span>PIXIJS 8 + XSTATE 5</span></figcaption>
           </figure>
           <div className="zuk-stats">{zukProject.stats.map(stat => <div className="zuk-stat" key={stat.value}><b>{stat.value}</b><span>{stat.label}</span></div>)}</div>
         </div>
@@ -100,15 +100,24 @@ export function ZukSection() {
           <p className="role-title">{zukProject.role}</p>
           <ul className="highlights">{zukProject.highlights.map(text => <li key={text}><Check size={17} />{text}</li>)}</ul>
           <div className="tag-row">{zukProject.stack.map(tech => <span key={tech}>{tech}</span>)}</div>
-          <div className="zuk-controls" aria-label="Game controls">
-            <span className="zuk-controls__label">CONTROLS</span>
-            {zukProject.controls.map(control => <span key={control.action}><kbd>{control.keys}</kbd>{control.action}</span>)}
+          <div className="zuk-campaign">
+            <p className="zuk-campaign__head"><span className="zuk-campaign__label">CAMPAIGN · {zukProject.campaign.length} CHAPTERS</span><span className="zuk-campaign__count">CHAPTER 1 IN PROGRESS</span></p>
+            <div className="zuk-campaign__bar" aria-hidden="true">{zukProject.campaign.map(chapter => <span key={chapter.numeral} className={chapter.state === 'building' ? 'is-building' : undefined} />)}</div>
+            <ol className="zuk-campaign__list" aria-label="Campaign progress">
+              {zukProject.campaign.map(chapter => (
+                <li key={chapter.numeral} className={chapter.state === 'building' ? 'is-building' : undefined}>
+                  <span className="zuk-chapter__num">CH {chapter.numeral}</span>
+                  <span className="zuk-chapter__name">{chapter.title}</span>
+                  <span className="zuk-chapter__state">{chapter.state === 'building' ? 'IN PROGRESS' : 'LOCKED'}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </div>
 
       {shots.length > 0 && <>
-        <div className="arcade-subheading"><div><span className="arcade-subheading__tag">SCREENSHOTS</span><h3>From the <em>crash site.</em></h3></div><p>Captured in the playable build of Level 1. Select one to see it full size.</p></div>
+        <div className="arcade-subheading"><div><span className="arcade-subheading__tag">SCREENSHOTS</span><h3>From the <em>crash site.</em></h3></div><p>Captured in the playable build of Chapter 1. Select one to see it full size.</p></div>
         <div className="zuk-gallery">
           {shots.map((shot, index) => (
             <button type="button" className="zuk-shot" key={shot.src} onClick={() => setOpenShot(index)} aria-label={`Open screenshot: ${shot.caption}`}>

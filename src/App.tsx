@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowUpRight, Check, MenuIcon, Play, XIcon } from './components/Icons'
 import { GameCard, GameVisual, usePlayableVideo } from './components/Media'
@@ -19,10 +19,10 @@ function Nav() {
       <div className="shell nav-inner">
         <a className="brand" href="#top" aria-label="Leidy Rodriguez, back to top" onClick={() => setOpen(false)}><span className="brand-mark">LR<span>.</span></span><span className="brand-caption">GAME DEV / ENGINEER</span></a>
         <nav className={`nav-links${open ? ' nav-links--open' : ''}`} aria-label="Main navigation">
-          <a href="#work" onClick={() => setOpen(false)}>Levels <span>01</span></a>
+          <a href="#work" onClick={() => setOpen(false)}>Work <span>01</span></a>
           <a href="#zuk" onClick={() => setOpen(false)}>Side Quest <span>02</span></a>
           <a href="#expertise" onClick={() => setOpen(false)}>Skills <span>03</span></a>
-          <a href="#about" onClick={() => setOpen(false)}>Player <span>04</span></a>
+          <a href="#about" onClick={() => setOpen(false)}>About <span>04</span></a>
           <a className="nav-contact" href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Contact me on LinkedIn (opens in a new tab)" onClick={() => setOpen(false)}>CONTACT <ArrowUpRight size={16}/></a>
         </nav>
         <button type="button" className="mobile-menu" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'}>{open ? <XIcon /> : <MenuIcon />}</button>
@@ -60,8 +60,22 @@ function Hero() {
   )
 }
 
+const marqueeItems = ['★ REAL GAMES. REAL CODE.', 'INTERACTIVE EXPERIENCES', 'CREATIVE ENGINEERING', 'PIXELS WITH PURPOSE']
+
+/** Slow ticker: two identical halves scroll left forever, so every phrase passes by on any screen width. */
 function Marquee() {
-  return <div className="marquee" aria-label="Interactive Games, Creative Frontend, Performance Engineering, AI-assisted Development"><div className="marquee__inner"><span>★ REAL GAMES. REAL CODE.</span><b>✦</b><span>INTERACTIVE EXPERIENCES</span><b>✦</b><span>CREATIVE ENGINEERING</span><b>✦</b><span>PIXELS WITH PURPOSE</span><b>✦</b></div></div>
+  const half = [0, 1].flatMap(repeat => marqueeItems.map(text => (
+    <Fragment key={`${repeat}-${text}`}><span className={repeat ? 'is-dup' : undefined}>{text}</span><b className={repeat ? 'is-dup' : undefined}>✦</b></Fragment>
+  )))
+  return (
+    <div className="marquee">
+      <p className="visually-hidden">{marqueeItems.join(' · ').replace('★ ', '')}</p>
+      <div className="marquee__track" aria-hidden="true">
+        <div className="marquee__inner">{half}</div>
+        <div className="marquee__inner">{half}</div>
+      </div>
+    </div>
+  )
 }
 
 function NflSection({ onOpen }: { onOpen: (item: WorkItem) => void }) {

@@ -164,7 +164,6 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--lime);outline-offs
 .game-card__bottom{padding:17px 15px 18px;gap:8px}
 .game-card__kind{font:600 var(--fs-pixel-sm) var(--font-pixel);letter-spacing:.04em;color:var(--pink)}
 .game-card__bottom h3{font:700 clamp(24px,21px + .5vw,28px)/1.1 var(--font-pixel);letter-spacing:.02em;margin-top:6px;color:#f2edf8}
-.game-card__arrow{font:700 18px var(--font-pixel);color:var(--lime)}
 
 /* Second level */
 .vibra-block{background:linear-gradient(180deg,#1a1932,#141728);border-block:3px solid #453f6b;padding:110px 0 108px}
@@ -444,10 +443,6 @@ html,body{overflow-x:clip}
 .zuk-details .role-label{margin-top:0}
 .zuk-details .role-title{font-size:var(--fs-text);line-height:1.5}
 .zuk-details .highlights{gap:14px;margin-top:24px}
-.zuk-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:28px;padding-top:20px;border-top:2px dashed #3b4670}
-.zuk-controls>span{display:inline-flex;align-items:center;gap:8px;color:#c4c6da;font:700 var(--fs-pixel-sm) var(--font-pixel);letter-spacing:.04em}
-.zuk-controls>.zuk-controls__label{width:100%;color:var(--pink);letter-spacing:.06em}
-.zuk-controls kbd{min-width:36px;padding:3px 9px;border:2px solid #9aa6d8;border-bottom-width:4px;background:#1d2340;color:#f5f4e9;font:700 var(--fs-pixel-sm) var(--font-pixel);text-align:center}
 .zuk-block .arcade-subheading{margin-top:72px}
 .zuk-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .zuk-shot{display:block;width:100%;padding:0;border:2px solid #4a5680;background:#141a33;box-shadow:5px 5px 0 #070915;color:inherit;text-align:left;cursor:zoom-in;transition:transform .16s,box-shadow .16s,border-color .16s}
@@ -531,3 +526,41 @@ html,body{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){
   .drop,.hero-reel__row{animation:none}
 }
+
+/* Marquee: dark-purple ticker. Two identical halves scroll left forever, so every phrase
+   passes by slowly on any width; the edges fade so words appear little by little. */
+.marquee{--mq-gap:38px;position:relative;overflow:hidden;background:#281b4b;border-block:3px solid #563f94;box-shadow:0 5px 0 #070916}
+.marquee::before,.marquee::after{content:'';position:absolute;z-index:1;top:0;bottom:0;width:clamp(36px,9vw,140px);pointer-events:none}
+.marquee::before{left:0;background:linear-gradient(90deg,#281b4b,#281b4b00)}
+.marquee::after{right:0;background:linear-gradient(270deg,#281b4b,#281b4b00)}
+.marquee__track{display:flex;width:max-content;animation:marquee-scroll 48s linear infinite}
+.marquee:hover .marquee__track{animation-play-state:paused}
+.marquee__inner{flex:none;justify-content:flex-start;min-width:0;gap:var(--mq-gap);padding:16px var(--mq-gap) 16px 0}
+.marquee span{color:#f2ecff}
+.marquee b{color:var(--pink);font-size:19px}
+@keyframes marquee-scroll{to{transform:translateX(-50%)}}
+@media(max-width:560px){.marquee{--mq-gap:24px}.marquee__track{animation-duration:40s}.marquee__inner{padding-block:13px}}
+@media(prefers-reduced-motion:reduce){
+  .marquee__track{animation:none;width:auto;justify-content:center}
+  .marquee__inner{flex:1 1 100%;flex-wrap:wrap;justify-content:center;white-space:normal;row-gap:8px;padding:15px 20px}
+  .marquee__inner+.marquee__inner,.marquee .is-dup{display:none}
+  .marquee::before,.marquee::after{display:none}
+}
+
+/* ZÜK campaign progress: five chapters, only the first one in development. */
+.zuk-campaign{margin-top:28px;padding-top:20px;border-top:2px dashed #3b4670}
+.zuk-campaign__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin:0;font:700 var(--fs-pixel-sm) var(--font-pixel);letter-spacing:.06em}
+.zuk-campaign__label{color:var(--pink)}
+.zuk-campaign__count{color:var(--lime)}
+.zuk-campaign__bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0 16px}
+.zuk-campaign__bar span{height:14px;border:2px solid #3c4a73;background:#141a33}
+.zuk-campaign__bar .is-building{border-color:#9fcf4c;background:repeating-linear-gradient(-45deg,var(--lime) 0 6px,#8fb83f 6px 12px);background-size:17px 17px;animation:zuk-building 1.2s linear infinite}
+@keyframes zuk-building{to{background-position:17px 0}}
+.zuk-campaign__list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.zuk-campaign__list li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;border:2px solid #2c3556;background:#11162b;color:#9ea3c2;font:700 var(--fs-pixel-sm)/1.25 var(--font-pixel);letter-spacing:.04em}
+.zuk-chapter__num{color:#8f86b8}
+.zuk-chapter__state{font-size:var(--fs-pixel-xs);color:#7f86a8}
+.zuk-campaign__list li.is-building{border-color:#5f7f2f;background:#172010;color:#f3f8e6;box-shadow:3px 3px 0 #060815}
+.zuk-campaign__list li.is-building .zuk-chapter__num,.zuk-campaign__list li.is-building .zuk-chapter__state{color:var(--lime)}
+@media(max-width:400px){.zuk-campaign__list li{grid-template-columns:44px minmax(0,1fr) auto;gap:9px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.zuk-campaign__bar .is-building{animation:none}}
