@@ -576,3 +576,23 @@ html,body{overflow-x:clip}
 @media(max-width:900px){
   .hero-reel__track{top:0;transform:translateY(-3%) rotate(-5deg);transform-origin:12% 0;-webkit-mask-image:linear-gradient(180deg,#000 66%,#0000);mask-image:linear-gradient(180deg,#000 66%,#0000)}
 }
+
+/* About: profile photo in a LinkedIn-style circle on the character-select grid (no diamonds). */
+.about-art::before,.about-art::after{content:none}
+.about-avatar{position:relative;z-index:1;margin:0 0 22px;width:280px;aspect-ratio:1;border-radius:50%;padding:5px;background:#f1ebff;box-shadow:0 0 0 5px #7c5cc4,9px 11px 0 5px #050714}
+.about-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.about-pixel-star{z-index:2}
+@media(max-width:900px){.about-art{min-height:480px}}
+@media(max-width:560px){.about-art{min-height:430px}.about-avatar{width:228px;margin:6px 0 78px;padding:4px;box-shadow:0 0 0 4px #7c5cc4,6px 8px 0 4px #050714}}
+
+/* Header: profile thumbnail in place of the old "LR." block, same lime accent. */
+.brand-avatar{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #f1ebff;background:#2a2450;box-shadow:0 0 0 3px var(--lime),4px 5px 0 3px #050714;transition:transform .16s}
+.brand:hover .brand-avatar{transform:scale(1.05)}
+@media(max-width:560px){.brand-avatar{width:44px;height:44px}}
+
+/* Header color bar = scroll progress. The colors keep their place across the width and are
+   revealed left to right as the page scrolls; a dim track shows the full length. */
+.site-nav::after{content:'';position:absolute;left:0;top:0;width:100%;height:4px;background:#ffffff14}
+.site-nav::before{z-index:1;clip-path:inset(0 calc(100% - var(--scroll-progress,0) * 100%) 0 0)}
+/* Header caption: two fixed lines, "SR. FULLSTACK DEV/" and "GAME ENGINEER". */
+.brand-caption{max-width:none;white-space:nowrap}

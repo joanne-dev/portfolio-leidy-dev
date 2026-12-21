@@ -12,12 +12,37 @@ function ExternalLink({ href, children, className = '' }: { href: string; childr
   return <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={16} aria-hidden="true" /></a>
 }
 
+/** Writes how far the page is scrolled (0 to 1) into --scroll-progress for the header's color bar. */
+function useScrollProgress() {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      ref.current?.style.setProperty('--scroll-progress', progress.toFixed(4))
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+  return ref
+}
+
 function Nav() {
   const [open, setOpen] = useState(false)
+  const navRef = useScrollProgress()
   return (
-    <header className="site-nav">
+    <header className="site-nav" ref={navRef}>
       <div className="shell nav-inner">
-        <a className="brand" href="#top" aria-label="Leidy Rodriguez, back to top" onClick={() => setOpen(false)}><span className="brand-mark">LR<span>.</span></span><span className="brand-caption">GAME DEV / ENGINEER</span></a>
+        <a className="brand" href="#top" aria-label="Leidy Rodriguez, back to top" onClick={() => setOpen(false)}><img className="brand-avatar" src="/media/profile-thumb.webp" alt="" width="128" height="128" /><span className="brand-caption">SR. FULLSTACK DEV/<br />GAME ENGINEER</span></a>
         <nav className={`nav-links${open ? ' nav-links--open' : ''}`} aria-label="Main navigation">
           <a href="#work" onClick={() => setOpen(false)}>Work <span>01</span></a>
           <a href="#zuk" onClick={() => setOpen(false)}>Side Quest <span>02</span></a>
@@ -144,7 +169,7 @@ function Expertise() {
 }
 
 function About() {
-  return <section className="about-block shell" id="about" aria-labelledby="about-title"><SectionKicker number="PLAYER PROFILE / ABOUT ME">WHO IS PLAYER ONE?</SectionKicker><div className="about-layout"><div className="about-art"><div className="about-profile-top">CHARACTER SELECT <span>01 / 01</span></div><div className="about-art__circle"/><div className="about-art__initials">LR<span>.</span></div><img className="about-pixel-star" src="/decor/pixel-spark.png" alt="" aria-hidden="true"/><div className="about-art__caption">CLASS: GAME ENGINEER<br/>SPECIAL SKILL: CREATIVE THINKING</div></div><div className="about-copy"><h2 id="about-title">Curious by nature.<br/><em>Engineer by choice.</em></h2><p>I'm Leidy, a software engineer based in Bogotá with 7+ years of experience across financial products, full-stack platforms, and interactive web games.</p><p>I enjoy turning ambitious ideas into thoughtful, high-performance experiences. My approach combines strong backend architecture, visual detail, automated tests, and AI-native engineering using harnesses, specs, and carefully reviewed agent workflows.</p><div className="about-points"><span><span className="dot"/> Bogotá, Colombia</span><span><span className="dot"/> Full-Stack / Games / AI Engineering</span></div></div></div></section>
+  return <section className="about-block shell" id="about" aria-labelledby="about-title"><SectionKicker number="PLAYER PROFILE / ABOUT ME">WHO IS PLAYER ONE?</SectionKicker><div className="about-layout"><div className="about-art"><div className="about-profile-top">CHARACTER SELECT <span>01 / 01</span></div><figure className="about-avatar"><img src="/media/profile.webp" alt="Leidy Rodriguez smiling, wearing round glasses and a red jacket" width="600" height="600" loading="lazy" decoding="async"/></figure><img className="about-pixel-star" src="/decor/pixel-spark.png" alt="" aria-hidden="true"/><div className="about-art__caption">CLASS: GAME ENGINEER<br/>SPECIAL SKILL: CREATIVE THINKING</div></div><div className="about-copy"><h2 id="about-title">Curious by nature.<br/><em>Engineer by choice.</em></h2><p>I'm Leidy, a software engineer based in Bogotá with 7+ years of experience across financial products, full-stack platforms, and interactive web games.</p><p>I enjoy turning ambitious ideas into thoughtful, high-performance experiences. My approach combines strong backend architecture, visual detail, automated tests, and AI-native engineering using harnesses, specs, and carefully reviewed agent workflows.</p><div className="about-points"><span><span className="dot"/> Bogotá, Colombia</span><span><span className="dot"/> Full-Stack / Games / AI Engineering</span></div></div></div></section>
 }
 
 function Contact() {

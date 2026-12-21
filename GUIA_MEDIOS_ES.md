@@ -65,6 +65,10 @@ Aquí las capturas van en **PNG**, no en WebP: el pixel art se ve nítido sin co
 - **Capturas de Retina:** si salen muy pesadas, puedes reducirlas con la herramienta que ya trae macOS: `sips -Z 1600 public/media/zuk/zuk-01.png`.
 - Datos, cifras, stack y controles del proyecto: `zukProject` en `src/data/portfolio.ts`.
 
+## Foto de perfil (About me)
+
+`public/media/profile.webp` es la foto circular de la tarjeta "Character select": un recorte cuadrado de 600×600 centrado en la cara. La foto original completa está en `media-originals/profile/` y no se publica. Para cambiarla, reemplaza `profile.webp` por otra imagen cuadrada con la cara al centro.
+
 ## Originales pesados: `media-originals/`
 
 Las grabaciones `.mov` y capturas originales están en `media-originals/`, en la raíz del proyecto, **fuera de `public/`**. Todo lo que hay en `public/` se publica, y GitHub rechaza archivos de más de 100 MB. Esa carpeta está en `.gitignore`, así que no se sube.
