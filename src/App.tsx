@@ -1,0 +1,162 @@
+import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { ArrowDown, ArrowUpRight, Check, MenuIcon, Play, XIcon } from './components/Icons'
+import { GameCard, GameVisual, usePlayableVideo } from './components/Media'
+import { HeroReel, HeroTitle, StoryDeck } from './components/HeroStory'
+import { SectionKicker } from './components/SectionKicker'
+import { ZukSection } from './components/ZukSection'
+import { artPieces, blazeShowcase, companyStacks, links, nflGames, vibraGames } from './data/portfolio'
+import type { WorkItem } from './data/portfolio'
+
+function ExternalLink({ href, children, className = '' }: { href: string; children: ReactNode; className?: string }) {
+  return <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={16} aria-hidden="true" /></a>
+}
+
+function Nav() {
+  const [open, setOpen] = useState(false)
+  return (
+    <header className="site-nav">
+      <div className="shell nav-inner">
+        <a className="brand" href="#top" aria-label="Leidy Rodriguez, back to top" onClick={() => setOpen(false)}><span className="brand-mark">LR<span>.</span></span><span className="brand-caption">GAME DEV / ENGINEER</span></a>
+        <nav className={`nav-links${open ? ' nav-links--open' : ''}`} aria-label="Main navigation">
+          <a href="#work" onClick={() => setOpen(false)}>Levels <span>01</span></a>
+          <a href="#zuk" onClick={() => setOpen(false)}>Side Quest <span>02</span></a>
+          <a href="#expertise" onClick={() => setOpen(false)}>Skills <span>03</span></a>
+          <a href="#about" onClick={() => setOpen(false)}>Player <span>04</span></a>
+          <a className="nav-contact" href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Contact me on LinkedIn (opens in a new tab)" onClick={() => setOpen(false)}>CONTACT <ArrowUpRight size={16}/></a>
+        </nav>
+        <button type="button" className="mobile-menu" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'}>{open ? <XIcon /> : <MenuIcon />}</button>
+      </div>
+    </header>
+  )
+}
+
+function Hero() {
+  return (
+    <section className="hero shell" id="top" aria-labelledby="hero-title">
+      <HeroReel />
+      <div className="hero-noise" aria-hidden="true" />
+      <div className="hero-copy">
+        <div className="eyebrow"><span className="availability-dot"/> PLAYER ONE <span className="eyebrow-divider">//</span> LEIDY RODRIGUEZ <span className="eyebrow-divider">//</span> BOGOTÁ, CO</div>
+        <div className="hero-playerline"><img src="/decor/pixel-spark.png" alt="" aria-hidden="true" /><span>WELCOME TO MY WORLD</span><span className="hero-playerline__stars">★ ★ ★</span></div>
+        <p className="hero-overline">FULL-STACK + GAME ENGINEER <span className="wave">✦</span></p>
+        <HeroTitle />
+        <p className="hero-exp"><b>07+</b> YEARS EXP</p>
+        <p className="hero-description">Senior Full-Stack & Game Engineer building <strong>playful, high-performance digital experiences.</strong> From interactive gameplay and backend systems to AI-native engineering, I make ambitious ideas work end to end.</p>
+        <div className="hero-actions"><a href="#work" className="btn btn-primary"><span className="btn-glyph">▶</span> START EXPLORING <ArrowDown size={18}/></a><a href={`mailto:${links.email}`} className="btn btn-text">SEND A MESSAGE <ArrowUpRight size={18}/></a></div>
+        <div className="hero-stack"><span>LOADOUT:</span><span>REACT</span><i /> <span>TYPESCRIPT</span><i /> <span>PIXIJS</span><i /> <span>GSAP</span><i /> <span>NODE.JS</span><i /> <span>AI HARNESSES</span></div>
+      </div>
+      <div className="hero-art">
+        <div className="hero-art__back" aria-hidden="true" />
+        <div className="hero-art__main">
+          <div className="console-top"><span><i className="pixel-led"/> NOW PLAYING</span><span className="console-controls" aria-hidden="true">◆ ◆ ◆</span></div>
+          <StoryDeck />
+        </div>
+        <div className="hero-art__badge"><img src="/decor/pixel-gamepad.png" alt="" aria-hidden="true" /><span>GAME DEV<br/>MODE: ON</span></div>
+        <span className="hero-art__mini">EST. 2019 // LEVEL 07+</span>
+      </div>
+      <a href="#work" className="hero-scroll" aria-label="Scroll to selected projects"><span>SCROLL TO NEXT LEVEL</span><ArrowDown size={18}/></a>
+    </section>
+  )
+}
+
+function Marquee() {
+  return <div className="marquee" aria-label="Interactive Games, Creative Frontend, Performance Engineering, AI-assisted Development"><div className="marquee__inner"><span>★ REAL GAMES. REAL CODE.</span><b>✦</b><span>INTERACTIVE EXPERIENCES</span><b>✦</b><span>CREATIVE ENGINEERING</span><b>✦</b><span>PIXELS WITH PURPOSE</span><b>✦</b></div></div>
+}
+
+function NflSection({ onOpen }: { onOpen: (item: WorkItem) => void }) {
+  return (
+    <section className="work-section shell" id="work" aria-labelledby="work-title">
+      <SectionKicker number="LEVEL 01 / SELECTED WORK">QUEST LOG: NFL</SectionKicker>
+      <div className="section-heading"><div><h2 id="work-title">Some games I developed <em>for NFL fans.</em></h2><p>A selection of interactive products I've helped bring to life, from NFL digital games to scalable casino gaming platforms.</p></div></div>
+      <div className="featured-project">
+        <div className="featured-project__copy">
+          <div className="project-meta"><span className="project-number">STAGE 01 / 03</span><span className="project-type">BOSS LEVEL // FEATURED</span></div>
+          <div className="project-emblem"><span>U</span> ustwo <span className="project-emblem__separator">×</span> NFL</div>
+          <h3>NFL <span>Mini-Games</span></h3>
+          <p className="featured-project__description">A collection of interactive American football experiences combining playful mechanics, polished UI, and real sports data.</p>
+          <p className="role-label">MY ROLE</p><p className="role-title">Senior Full-Stack Game Engineer</p>
+          <div className="tag-row">{companyStacks.nfl.map(tech => <span key={tech}>{tech}</span>)}</div>
+          <ul className="highlights"><li><Check size={17}/> Built reusable interfaces and interactive gameplay flows</li><li><Check size={17}/> Integrated NFL data and worked across design, product, and engineering</li><li><Check size={17}/> Focused on responsive UI and performance-aware delivery</li></ul>
+          <ExternalLink href={links.nflVideos} className="inline-link">Open original video collection</ExternalLink>
+        </div>
+        <div className="featured-project__image"><img src="/media/nfl/primetime-center.webp" alt="Three NFL Primetime Center games: Rank 'Em Rush, Shake & Break, and Before the Snap"/><span className="corner-label">NFL / INTERACTIVE SPORTS</span></div>
+      </div>
+      <div className="subsection-header"><h3>Select a <em>mini-game.</em></h3><p>Explore each game and the engineering behind it.</p></div>
+      <div className="game-grid game-grid--three">{nflGames.map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</div>
+    </section>
+  )
+}
+
+function VibraSection({ onOpen }: { onOpen: (item: WorkItem) => void }) {
+  return (
+    <section className="vibra-block" id="vibra" aria-labelledby="vibra-title"><div className="shell">
+      <div className="vibra-intro"><div><SectionKicker number="LEVEL 02 / SELECTED WORK">ARCADE ROOM: VIBRA</SectionKicker><h2 id="vibra-title">Online casino <em>and betting.</em></h2><p>At Vibragaming, I worked on interactive casino games and shared systems, balancing game logic, motion, reusable architecture, and performance.</p><div className="tag-row tag-row--muted">{companyStacks.vibra.map(tech => <span key={tech}>{tech}</span>)}</div></div><div className="metric"><span className="metric__index">HIGH SCORE / OPTIMIZATION</span><div><span>90s</span><span className="metric__arrow">→</span><span>5s</span></div><p>Game loading-time optimization achieved during my work at Vibragaming.</p></div></div>
+      <div className="arcade-subheading"><div><span className="arcade-subheading__tag">01 / GAME COLLECTION</span><h3>Casino and <em>betting games.</em></h3></div><p>Selected work across slots, table games, and interactive browser experiences.</p></div>
+      <div className="game-grid game-grid--four">{vibraGames.filter(item => item.group !== 'quick').sort((a, b) => Number(a.number) - Number(b.number)).map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</div>
+      <div className="arcade-subheading arcade-subheading--quick"><div><span className="arcade-subheading__tag">02 / FAST PLAY</span><h3>Quick & <em>crash games.</em></h3></div><p>Fast-paced experiences with interactive game states and visual feedback.</p></div>
+      <div className="game-grid game-grid--three">{vibraGames.filter(item => item.group === 'quick').map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</div>
+      <div className="vibra-more"><ExternalLink href={links.vibraDemos} className="btn btn-primary vibra-more__btn"><span className="btn-glyph">▶</span> SEE MORE VIBRA GAMES</ExternalLink></div>
+      <div className="vibra-footer"><p><strong>Beyond the visuals:</strong> I also worked extensively on shared slot-game logic and reusable libraries used across gaming experiences.</p><div className="vibra-footer__links"><ExternalLink href={links.vibraVideos} className="inline-link">Watch project videos</ExternalLink></div></div>
+    </div></section>
+  )
+}
+
+function BlazeSection({ onOpen }: { onOpen: (item: WorkItem) => void }) {
+  return <section className="blaze-block shell" id="blaze" aria-labelledby="blaze-title"><SectionKicker number="LEVEL 03 / SELECTED WORK">THE ENGINE ROOM</SectionKicker><div className="blaze-layout"><div className="blaze-description"><div className="blaze-logo"><span className="blaze-logo__symbol">✳</span> BLAZE / MULTICAP</div><h2 id="blaze-title">Built for <em>the long run.</em></h2><p>Frontend and backend engineering for online gaming platforms, from interactive quick games to full-stack raffles products, with a focus on modernization, maintainability, and team delivery.</p><div className="blaze-list"><div><span>01</span><p>Technical ownership and engineering leadership</p></div><div><span>02</span><p>Monorepos, reusable components and microfrontends</p></div><div><span>03</span><p>Real-time gaming interactions and modern Next.js architecture</p></div></div><div className="tag-row tag-row--muted">{companyStacks.blaze.map(tech => <span key={tech}>{tech}</span>)}</div></div><div className="blaze-media"><div className="game-grid game-grid--two">{blazeShowcase.map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</div></div></div></section>
+}
+
+function Expertise() {
+  const skills = [
+    { number:'01', symbol:'✦', title:'Creative Frontend', desc:'Pixel-perfect responsive interfaces, interactive motion, animations, and accessibility-minded UI delivery.', tags:['React / Next.js', 'Vue / Pinia', 'Angular', 'TypeScript', 'PixiJS / GSAP', 'Tailwind CSS', 'React Native', 'Zustand / Redux', 'Atomic Design', 'Figma to Code'] },
+    { number:'02', symbol:'◈', title:'Game Engineering', desc:'Browser games, real-time interactions, shared slot mechanics, reusable game logic, and player-facing systems.', tags:['PixiJS', 'React Pixi', 'XState', 'GSAP', 'Spine', 'Adobe Animate', 'WebSockets', 'Game Architecture', 'Monorepos / Microfrontends'] },
+    { number:'03', symbol:'⌘', title:'Backend & Systems', desc:'End-to-end features with APIs, application services, data modeling, scalable architecture, and testable backend code.', tags:['Node.js / NestJS', 'PostgreSQL', 'MongoDB', 'MySQL', 'Redis', 'DynamoDB', 'Firebase', 'AWS / Lambda', 'Microservices', 'REST / SOAP APIs', 'Java Spring Boot'] },
+    { number:'04', symbol:'✳', title:'AI-Native Engineering', desc:'AI-assisted workflows with structured specs, agent roles, automated review, and engineering quality gates.', tags:['Harness Engineering', 'OpenSpec', 'SDD / TDD', 'Claude Code / Copilot', 'Agents & Skills', 'AI Code Review', 'Jest / Playwright'] },
+  ]
+  return <section className="expertise-block" id="expertise" aria-labelledby="expertise-title"><div className="shell"><SectionKicker number="LEVEL 04 / SKILL TREE">SPECIAL ABILITIES</SectionKicker><div className="expertise-heading"><h2 id="expertise-title">More than <em>pixels.</em></h2><p>Creative visuals, production-ready backend systems, and AI-native engineering: a full-stack mindset from concept to delivery.</p></div><div className="expertise-grid expertise-grid--four">{skills.map(s => <div className="expertise-card" key={s.number}><div className="expertise-card__top"><span>{s.number}</span><span className="expertise-card__symbol">{s.symbol}</span></div><h3>{s.title}</h3><p>{s.desc}</p><div className="expertise-card__tags">{s.tags.map(t => <span key={t}>{t}</span>)}</div></div>)}
+      <div className="expertise-card expertise-card--art">
+        <div className="art-copy">
+          <div className="expertise-card__top"><span>05</span><span className="expertise-card__symbol">✎</span></div>
+          <h3>Realistic Art</h3>
+          <p>Beyond code, I'm a realistic drawing artist. Portraits and characters built up through hours of light, shading and texture trained the eye for detail I bring to games: art direction, visual polish and creative ideas that feel alive.</p>
+          <div className="expertise-card__tags">{['Realistic portraits', 'Character art', 'Light & shading', 'Digital & traditional', 'Eye for detail'].map(t => <span key={t}>{t}</span>)}</div>
+          <ExternalLink href={links.instagram} className="inline-link">@leidyjoanne_art on Instagram</ExternalLink>
+        </div>
+        <div className="art-collage">{artPieces.map(piece => <img key={piece.src} src={piece.src} alt={piece.alt} width="480" height="600" loading="lazy" />)}</div>
+      </div>
+    </div>
+    <div className="system-core" aria-label="AI and full-stack engineering approach"><div className="system-core__copy"><div className="system-core__eyebrow"><span className="pixel-led"/> BONUS LEVEL / SYSTEM CORE</div><h3>AI-powered. <em>Human-directed.</em></h3><p>I use Harness Engineering and Spec-Driven Development to structure AI-assisted coding workflows, pairing clear requirements, agent collaboration, code review, and tests with hands-on engineering judgment.</p><p>My work goes beyond frontend: I build and integrate backend services, data flows, and production applications with Node.js, NestJS, PostgreSQL, Redis, and AWS.</p><div className="tag-row tag-row--muted"><span>AGENTS</span><span>SPEC-DRIVEN</span><span>REVIEW</span><span>TDD</span><span>BACKEND</span></div></div><div className="system-core__terminal" aria-label="Illustrative engineering workflow"><div className="system-core__terminal-head"><span>ENGINEERING WORKFLOW</span><span>● ● ●</span></div><div className="system-core__terminal-body"><p><span>01</span> DEFINE <b>specs + acceptance criteria</b></p><p><span>02</span> IMPLEMENT <b>agent-assisted iteration</b></p><p><span>03</span> REVIEW <b>human + AI code review</b></p><p><span>04</span> VERIFY <b>tests + quality gates</b></p><p><span>05</span> DELIVER <b>maintainable software</b></p></div><div className="system-core__terminal-foot">ILLUSTRATIVE WORKFLOW / AI-NATIVE ENGINEERING<span>█</span></div></div></div>
+  </div></section>
+}
+
+function About() {
+  return <section className="about-block shell" id="about" aria-labelledby="about-title"><SectionKicker number="PLAYER PROFILE / ABOUT ME">WHO IS PLAYER ONE?</SectionKicker><div className="about-layout"><div className="about-art"><div className="about-profile-top">CHARACTER SELECT <span>01 / 01</span></div><div className="about-art__circle"/><div className="about-art__initials">LR<span>.</span></div><img className="about-pixel-star" src="/decor/pixel-spark.png" alt="" aria-hidden="true"/><div className="about-art__caption">CLASS: GAME ENGINEER<br/>SPECIAL SKILL: CREATIVE THINKING</div></div><div className="about-copy"><h2 id="about-title">Curious by nature.<br/><em>Engineer by choice.</em></h2><p>I'm Leidy, a software engineer based in Bogotá with 7+ years of experience across financial products, full-stack platforms, and interactive web games.</p><p>I enjoy turning ambitious ideas into thoughtful, high-performance experiences. My approach combines strong backend architecture, visual detail, automated tests, and AI-native engineering using harnesses, specs, and carefully reviewed agent workflows.</p><div className="about-points"><span><span className="dot"/> Bogotá, Colombia</span><span><span className="dot"/> Full-Stack / Games / AI Engineering</span></div></div></div></section>
+}
+
+function Contact() {
+  return <section className="contact-block" id="contact" aria-labelledby="contact-title"><div className="shell contact-content"><div className="contact-overline"><span className="availability-dot"/> MULTIPLAYER MODE: AVAILABLE</div><h2 id="contact-title">Let's make something <em>legendary.</em></h2><p>Have a creative idea, an engineering challenge, or a project worth exploring? I'd love to hear about it.</p><a className="contact-email" href={`mailto:${links.email}`}>{links.email}<ArrowUpRight size={28}/></a><div className="contact-bottom"><span>BASED IN BOGOTÁ · COLLABORATING WORLDWIDE</span><span>© {new Date().getFullYear()} LEIDY RODRIGUEZ</span></div></div></section>
+}
+
+function CaseStudyModal({ item, onClose }: { item: WorkItem; onClose: () => void }) {
+  const hasVideo = usePlayableVideo(item.video)
+  const closeRef = useRef<HTMLButtonElement | null>(null)
+  useEffect(() => {
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey) }
+  }, [onClose])
+  const external = item.status === 'demo-pending' ? null : item.category === 'nfl' ? links.nflVideos : item.category === 'vibra' ? links.vibraVideos : null
+  return <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div className="modal-top"><span>GAME DATABASE / {item.category.toUpperCase()}</span><button type="button" className="modal-close" aria-label="Close case study" onClick={onClose} ref={closeRef}><XIcon size={23}/></button></div>
+      <div className="modal-content"><div className="modal-visual">{hasVideo ? <video src={item.video} controls playsInline preload="metadata" poster={item.image} /> : <GameVisual item={item} featured/>}{hasVideo && <div className="modal-video-label"><Play size={14}/> PROJECT VIDEO</div>}{item.gallery && <div className="modal-gallery">{item.gallery.map(src => <img key={src} src={src} alt={`${item.title} additional project screenshot`} loading="lazy" onError={e => e.currentTarget.remove()}/>)}</div>}</div><div className="modal-details"><span className="modal-kind">{item.kind}</span><h2 id="modal-title">{item.title}</h2><p className="modal-short">{item.short}</p>{item.status === 'demo-pending' && <p className="modal-pending">Demo temporarily unavailable. Screenshot or replacement game to be added.</p>}<div className="modal-divider"/><div className="modal-label">MY ROLE</div><p className="modal-role">{item.role}</p><div className="modal-label">ENGINEERING FOCUS</div><ul className="modal-focus">{item.focus.map(f => <li key={f}><Check size={17}/>{f}</li>)}</ul><div className="modal-label">TECHNOLOGIES</div><div className="tag-row">{item.stack.map(s => <span key={s}>{s}</span>)}</div>{external && <ExternalLink href={external} className="modal-external">Browse original videos</ExternalLink>}</div></div>
+    </div>
+  </div>
+}
+
+export default function App() {
+  const [selected, setSelected] = useState<WorkItem | null>(null)
+  return <><Nav/><main><Hero/><Marquee/><NflSection onOpen={setSelected}/><VibraSection onOpen={setSelected}/><BlazeSection onOpen={setSelected}/><ZukSection/><Expertise/><About/><Contact/></main>{selected && <CaseStudyModal item={selected} onClose={() => setSelected(null)}/>}</>
+}

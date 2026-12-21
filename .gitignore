@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+*.local
+.env*
+!.env.example
+
+# Grabaciones y capturas originales (pesadas): no se publican
+media-originals
+
+# Archivos personales y de trabajo que no se publican
+CV_LeidyCVSRGAMEdev.pdf
+changes.md
+preview-pixel-art.html
+.idea
