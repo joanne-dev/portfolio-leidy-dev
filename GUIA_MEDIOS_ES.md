@@ -67,7 +67,7 @@ Aquí las capturas van en **PNG**, no en WebP: el pixel art se ve nítido sin co
 
 ## Foto de perfil (About me)
 
-`public/media/profile.webp` es la foto circular de la tarjeta "Character select": un recorte cuadrado de 600×600 centrado en la cara. La foto original completa está en `media-originals/profile/` y no se publica. Para cambiarla, reemplaza `profile.webp` por otra imagen cuadrada con la cara al centro.
+`public/media/profile.webp` es la foto de la sección About: se muestra completa, sin recortar, dentro de un cuadrado con esquinas redondeadas (sin marco ni tarjeta), con el título universitario debajo. Los espacios a los lados se rellenan con la misma foto desenfocada y oscurecida. Es la foto original entera reducida a 600×800. La foto original completa está en `media-originals/profile/` de la copia anterior del portafolio (`portfolio-leidy-rodriguez-pixel-art-v2`) y no se publica. Para cambiarla, reemplaza `profile.webp` por otra imagen (cualquier proporción: se ve entera y el fondo desenfocado se actualiza solo). El texto del título está en el componente `About` de `src/App.tsx`.
 
 ## Originales pesados: `media-originals/`
 

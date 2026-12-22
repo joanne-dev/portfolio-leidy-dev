@@ -656,3 +656,20 @@ html,body{overflow-x:clip}
    text, and the width changed with each story chapter, so everything below jumped a line every 7 s. */
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.story-dot{width:16px}}
+
+/* About: LinkedIn contact button, same lime pixel button as the hero. */
+.about-cta{margin-top:34px;max-width:100%;text-align:center}
+
+/* About: just the photo, no card around it, with the university degree underneath
+   (badge, title and pink subtitle in the same style as the "Now playing" story cards). */
+.about-art{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;border:0;background:none;box-shadow:none;overflow:visible}
+/* Whole photo, uncropped, inside a square: the sides are filled with the same photo blurred and darkened. */
+.about-art .about-avatar{width:min(320px,100%);margin:0;aspect-ratio:1;border-radius:14px;padding:0;background:#12101f;box-shadow:none;overflow:hidden;isolation:isolate}
+.about-art .about-avatar::before{content:"";position:absolute;inset:-24px;z-index:-1;background:url(/media/profile.webp) center/cover;filter:blur(18px) brightness(.5)}
+.about-art .about-avatar img{border-radius:0;object-fit:contain}
+.about-degree{display:grid;justify-items:center;gap:7px;margin-top:38px;text-align:center}
+.about-degree__label{padding:3px 9px 4px;background:var(--lime);color:#111525;box-shadow:3px 3px 0 #060914;font:700 var(--fs-pixel-sm) var(--font-pixel);letter-spacing:.06em}
+.about-degree__title{margin-top:10px;font:700 clamp(23px,2.1vw,30px)/1.15 'Space Grotesk',sans-serif;letter-spacing:-.025em;color:var(--white)}
+.about-degree__school{font:600 var(--fs-pixel-md) var(--font-pixel);letter-spacing:.04em;color:var(--pink)}
+.about-degree__school>span{white-space:nowrap}
+@media(max-width:560px){.about-art .about-avatar{width:min(280px,100%);padding:0;box-shadow:none}.about-degree{margin-top:30px}}
