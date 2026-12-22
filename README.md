@@ -49,6 +49,11 @@ En **`src/data/portfolio.ts`**:
 
 Para modificar los textos de portada, resumen de perfil y secciones, edita `src/App.tsx`.
 
+**Menú y carruseles:**
+
+- El menú de secciones es `navSections` en `src/App.tsx`: cada entrada apunta al `id` de una sección. La sección visible queda marcada con una línea lima más gruesa. Desde 1021 px se ve como barra; con 1020 px o menos se abre como panel "SELECT LEVEL" con el botón del header.
+- Los carruseles de proyectos están en `src/components/Carousel.tsx`. Solo actúan en celulares (560 px o menos). En pantallas más grandes las tarjetas siguen en la misma cuadrícula de siempre. Usan el scroll nativo con *scroll snap*, flechas y el contador `02 / 07`. Lo usan NFL, Vibra (casino y quick games), Blaze y las capturas de ZÜK.
+
 > Los aportes de cada juego describen tu trabajo individual de ingeniería (implementación, animación, integración, backend y librerías compartidas), no el diseño completo del juego ni todo el arte. Las descripciones de los juegos de Vibra salen de sus páginas públicas en vibrags.com. Antes de agregar una tecnología a `stack`, confirma que la usaste en ese proyecto.
 
 ## Publicar en Vercel

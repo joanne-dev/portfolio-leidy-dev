@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowUpRight, Check, MenuIcon, Play, XIcon } from './components/Icons'
+import { Carousel } from './components/Carousel'
 import { GameCard, GameVisual, usePlayableVideo } from './components/Media'
 import { HeroReel, HeroTitle, StoryDeck } from './components/HeroStory'
 import { SectionKicker } from './components/SectionKicker'
@@ -36,21 +37,121 @@ function useScrollProgress() {
   return ref
 }
 
+interface NavSection {
+  /** Section id the link scrolls to. */
+  id: string
+  /** Label in the desktop bar. */
+  label: string
+  /** Fuller label in the mobile level-select panel. */
+  long: string
+}
+
+const navSections: NavSection[] = [
+  { id: 'top', label: 'Home', long: 'Home' },
+  { id: 'work', label: 'NFL', long: 'NFL · ustwo' },
+  { id: 'vibra', label: 'Vibra', long: 'Vibragaming' },
+  { id: 'blaze', label: 'Blaze', long: 'Blaze · MultiCap' },
+  { id: 'zuk', label: 'Side Quest', long: 'Side quest · ZÜK' },
+  { id: 'expertise', label: 'Skills', long: 'Engineering skills' },
+  { id: 'about', label: 'About', long: 'About · Contact' },
+]
+
+/** The section whose top has passed 35% of the viewport; the last one once the page is scrolled to the bottom. */
+function useActiveSection(sections: NavSection[]) {
+  const [active, setActive] = useState(sections[0].id)
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = window.innerHeight * 0.35
+      let current = sections[0].id
+      for (const { id } of sections) {
+        const element = document.getElementById(id)
+        if (element && element.getBoundingClientRect().top <= line) current = id
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections[sections.length - 1].id
+      setActive(current)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+    }
+  }, [sections])
+  return active
+}
+
+/**
+ * Opening the site with a hash (e.g. /#vibra): React renders the sections after the browser's own
+ * fragment scroll, so jump once they exist and again when images finish loading, unless the visitor
+ * has started scrolling by then.
+ */
+function useInitialHashScroll() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    let userMoved = false
+    const markMoved = () => { userMoved = true }
+    const jump = () => { if (!userMoved) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' }) }
+    const frame = requestAnimationFrame(jump)
+    const inputs = ['wheel', 'touchstart', 'keydown'] as const
+    inputs.forEach(type => window.addEventListener(type, markMoved, { passive: true, once: true }))
+    if (document.readyState !== 'complete') window.addEventListener('load', jump, { once: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      inputs.forEach(type => window.removeEventListener(type, markMoved))
+      window.removeEventListener('load', jump)
+    }
+  }, [])
+}
+
 function Nav() {
   const [open, setOpen] = useState(false)
   const navRef = useScrollProgress()
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const active = useActiveSection(navSections)
+  const close = () => setOpen(false)
+
+  // While the mobile panel is open: Escape closes it (focus back on the toggle), and so does a tap outside the header.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      toggleRef.current?.focus()
+    }
+    const onPointer = (event: PointerEvent) => { if (!navRef.current?.contains(event.target as Node)) setOpen(false) }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
+  }, [open, navRef])
+
   return (
     <header className="site-nav" ref={navRef}>
       <div className="shell nav-inner">
-        <a className="brand" href="#top" aria-label="Leidy Rodriguez, back to top" onClick={() => setOpen(false)}><img className="brand-avatar" src="/media/profile-thumb.webp" alt="" width="128" height="128" /><span className="brand-caption">SR. FULLSTACK DEV/<br />GAME ENGINEER</span></a>
-        <nav className={`nav-links${open ? ' nav-links--open' : ''}`} aria-label="Main navigation">
-          <a href="#work" onClick={() => setOpen(false)}>Work <span>01</span></a>
-          <a href="#zuk" onClick={() => setOpen(false)}>Side Quest <span>02</span></a>
-          <a href="#expertise" onClick={() => setOpen(false)}>Skills <span>03</span></a>
-          <a href="#about" onClick={() => setOpen(false)}>About <span>04</span></a>
-          <a className="nav-contact" href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Contact me on LinkedIn (opens in a new tab)" onClick={() => setOpen(false)}>CONTACT <ArrowUpRight size={16}/></a>
+        <a className="brand" href="#top" aria-label="Leidy Rodriguez, back to top" onClick={close}><img className="brand-avatar" src="/media/profile-thumb.webp" alt="" width="128" height="128" /><span className="brand-caption">SR. FULLSTACK DEV/<br />GAME ENGINEER</span></a>
+        <button type="button" className="mobile-menu" ref={toggleRef} onClick={() => setOpen(v => !v)} aria-expanded={open} aria-controls="site-menu" aria-label={open ? 'Close level select' : 'Open level select'}>{open ? <XIcon /> : <MenuIcon />}</button>
+        <nav id="site-menu" className={`nav-links${open ? ' nav-links--open' : ''}`} aria-label="Main navigation">
+          <p className="nav-links__title" aria-hidden="true"><img src="/decor/pixel-gamepad.png" alt="" width="30" height="22" /> SELECT LEVEL</p>
+          <ul className="nav-levels">
+            {navSections.map(section => (
+              <li key={section.id}>
+                <a href={`#${section.id}`} className={`nav-level${active === section.id ? ' is-active' : ''}`} aria-current={active === section.id ? 'location' : undefined} onClick={close}>
+                  <span className="nav-level__label">{section.label}</span>
+                  <span className="nav-level__long">{section.long}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a className="nav-contact" href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Contact me on LinkedIn (opens in a new tab)" onClick={close}>CONTACT <ArrowUpRight size={16}/></a>
         </nav>
-        <button type="button" className="mobile-menu" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'}>{open ? <XIcon /> : <MenuIcon />}</button>
       </div>
     </header>
   )
@@ -62,7 +163,7 @@ function Hero() {
       <HeroReel />
       <div className="hero-noise" aria-hidden="true" />
       <div className="hero-copy">
-        <div className="eyebrow"><span className="availability-dot"/> PLAYER ONE <span className="eyebrow-divider">//</span> LEIDY RODRIGUEZ <span className="eyebrow-divider">//</span> BOGOTÁ, CO</div>
+        <div className="eyebrow"><span className="availability-dot"/> ING. SOFTWARE <span className="eyebrow-divider">-</span> LEIDY YOHANA RODRIGUEZ FUENTES <span className="eyebrow-divider">//</span> BOGOTÁ, CO</div>
         <div className="hero-playerline"><img src="/decor/pixel-spark.png" alt="" aria-hidden="true" /><span>WELCOME TO MY WORLD</span><span className="hero-playerline__stars">★ ★ ★</span></div>
         <p className="hero-overline">FULL-STACK + GAME ENGINEER <span className="wave">✦</span></p>
         <HeroTitle />
@@ -122,7 +223,7 @@ function NflSection({ onOpen }: { onOpen: (item: WorkItem) => void }) {
         <div className="featured-project__image"><img src="/media/nfl/primetime-center.webp" alt="Three NFL Primetime Center games: Rank 'Em Rush, Shake & Break, and Before the Snap"/><span className="corner-label">NFL / INTERACTIVE SPORTS</span></div>
       </div>
       <div className="subsection-header"><h3>Select a <em>mini-game.</em></h3><p>Explore each game and the engineering behind it.</p></div>
-      <div className="game-grid game-grid--three">{nflGames.map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</div>
+      <Carousel label="NFL mini-games" trackClassName="game-grid game-grid--three">{nflGames.map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</Carousel>
     </section>
   )
 }
@@ -132,9 +233,9 @@ function VibraSection({ onOpen }: { onOpen: (item: WorkItem) => void }) {
     <section className="vibra-block" id="vibra" aria-labelledby="vibra-title"><div className="shell">
       <div className="vibra-intro"><div><SectionKicker number="LEVEL 02 / SELECTED WORK">ARCADE ROOM: VIBRA</SectionKicker><h2 id="vibra-title">Online casino <em>and betting.</em></h2><p>At Vibragaming, I worked on interactive casino games and shared systems, balancing game logic, motion, reusable architecture, and performance.</p><div className="tag-row tag-row--muted">{companyStacks.vibra.map(tech => <span key={tech}>{tech}</span>)}</div></div><div className="metric"><span className="metric__index">HIGH SCORE / OPTIMIZATION</span><div><span>90s</span><span className="metric__arrow">→</span><span>5s</span></div><p>Game loading-time optimization achieved during my work at Vibragaming.</p></div></div>
       <div className="arcade-subheading"><div><span className="arcade-subheading__tag">01 / GAME COLLECTION</span><h3>Casino and <em>betting games.</em></h3></div><p>Selected work across slots, table games, and interactive browser experiences.</p></div>
-      <div className="game-grid game-grid--four">{vibraGames.filter(item => item.group !== 'quick').sort((a, b) => Number(a.number) - Number(b.number)).map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</div>
+      <Carousel label="Vibragaming casino and betting games" trackClassName="game-grid game-grid--four">{vibraGames.filter(item => item.group !== 'quick').sort((a, b) => Number(a.number) - Number(b.number)).map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</Carousel>
       <div className="arcade-subheading arcade-subheading--quick"><div><span className="arcade-subheading__tag">02 / FAST PLAY</span><h3>Quick & <em>crash games.</em></h3></div><p>Crash-style games built on a shared quick-game library, each with its own visual theme.</p></div>
-      <div className="game-grid game-grid--three">{vibraGames.filter(item => item.group === 'quick').map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</div>
+      <Carousel label="Vibragaming quick and crash games" trackClassName="game-grid game-grid--three">{vibraGames.filter(item => item.group === 'quick').map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</Carousel>
       <div className="vibra-more"><ExternalLink href={links.vibraDemos} className="btn btn-primary vibra-more__btn"><span className="btn-glyph">▶</span> SEE MORE VIBRA GAMES</ExternalLink></div>
       <div className="vibra-footer"><p><strong>Beyond the visuals:</strong> I designed and developed reusable functionality for a shared slot engine behind Carnaval Alegría, Las Vegas 88 and Condorito, and contributed reusable gameplay logic to the quick-game library behind Mr. Bullet, X-treme Juggler and Crash Game.</p><div className="vibra-footer__links"><ExternalLink href={links.vibraVideos} className="inline-link">Watch project videos</ExternalLink></div></div>
     </div></section>
@@ -142,7 +243,7 @@ function VibraSection({ onOpen }: { onOpen: (item: WorkItem) => void }) {
 }
 
 function BlazeSection({ onOpen }: { onOpen: (item: WorkItem) => void }) {
-  return <section className="blaze-block shell" id="blaze" aria-labelledby="blaze-title"><SectionKicker number="LEVEL 03 / SELECTED WORK">THE ENGINE ROOM</SectionKicker><div className="blaze-layout"><div className="blaze-description"><div className="blaze-logo"><span className="blaze-logo__symbol">✳</span> BLAZE / MULTICAP</div><h2 id="blaze-title">Built for <em>the long run.</em></h2><p>Frontend and backend engineering for online gaming platforms, from interactive quick games to a redesigned raffles platform, with a focus on modernization, maintainability, and team delivery.</p><div className="blaze-list"><div><span>01</span><p>Technical ownership and engineering leadership</p></div><div><span>02</span><p>Monorepos, reusable components and microfrontends</p></div><div><span>03</span><p>Real-time gaming interactions and modern Next.js architecture</p></div></div><div className="tag-row tag-row--muted">{companyStacks.blaze.map(tech => <span key={tech}>{tech}</span>)}</div></div><div className="blaze-media"><div className="game-grid game-grid--two">{blazeShowcase.map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</div></div></div></section>
+  return <section className="blaze-block shell" id="blaze" aria-labelledby="blaze-title"><SectionKicker number="LEVEL 03 / SELECTED WORK">THE ENGINE ROOM</SectionKicker><div className="blaze-layout"><div className="blaze-description"><div className="blaze-logo"><span className="blaze-logo__symbol">✳</span> BLAZE / MULTICAP</div><h2 id="blaze-title">Built for <em>the long run.</em></h2><p>Frontend and backend engineering for online gaming platforms, from interactive quick games to a redesigned raffles platform, with a focus on modernization, maintainability, and team delivery.</p><div className="blaze-list"><div><span>01</span><p>Technical ownership and engineering leadership</p></div><div><span>02</span><p>Monorepos, reusable components and microfrontends</p></div><div><span>03</span><p>Real-time gaming interactions and modern Next.js architecture</p></div></div><div className="tag-row tag-row--muted">{companyStacks.blaze.map(tech => <span key={tech}>{tech}</span>)}</div></div><div className="blaze-media"><Carousel label="Blaze and MultiCap projects" trackClassName="game-grid game-grid--two">{blazeShowcase.map(item => <GameCard item={item} key={item.id} onOpen={onOpen}/>)}</Carousel></div></div></section>
 }
 
 function Expertise() {
@@ -181,11 +282,13 @@ function CaseStudyModal({ item, onClose }: { item: WorkItem; onClose: () => void
   const closeRef = useRef<HTMLButtonElement | null>(null)
   useEffect(() => {
     const previous = document.body.style.overflow
+    // The card that opened the modal gets focus back on close, without moving the page or its carousel.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
-    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey) }
+    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); opener?.focus({ preventScroll: true }) }
   }, [onClose])
   const external = item.status === 'demo-pending' ? null : item.category === 'nfl' ? links.nflVideos : item.category === 'vibra' ? links.vibraVideos : null
   const shared = item.sharedSystem ? sharedSystems[item.sharedSystem] : null
@@ -220,5 +323,6 @@ function CaseStudyModal({ item, onClose }: { item: WorkItem; onClose: () => void
 
 export default function App() {
   const [selected, setSelected] = useState<WorkItem | null>(null)
+  useInitialHashScroll()
   return <><Nav/><main><Hero/><Marquee/><NflSection onOpen={setSelected}/><VibraSection onOpen={setSelected}/><BlazeSection onOpen={setSelected}/><ZukSection/><Expertise/><About/><Contact/></main>{selected && <CaseStudyModal item={selected} onClose={() => setSelected(null)}/>}</>
 }

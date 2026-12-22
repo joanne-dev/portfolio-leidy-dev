@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Carousel } from './Carousel'
 import { Check, XIcon } from './Icons'
 import { usePlayableVideo } from './Media'
 import { SectionKicker } from './SectionKicker'
@@ -118,14 +119,14 @@ export function ZukSection() {
 
       {shots.length > 0 && <>
         <div className="arcade-subheading"><div><span className="arcade-subheading__tag">SCREENSHOTS</span><h3>From the <em>crash site.</em></h3></div><p>Captured in the playable build of Chapter 1. Select one to see it full size.</p></div>
-        <div className="zuk-gallery">
+        <Carousel label="ZÜK screenshots" itemName="screenshot" trackClassName="zuk-gallery">
           {shots.map((shot, index) => (
             <button type="button" className="zuk-shot" key={shot.src} onClick={() => setOpenShot(index)} aria-label={`Open screenshot: ${shot.caption}`}>
               <img src={shot.src} alt="" loading="lazy" onError={() => setMissing(list => list.includes(shot.src) ? list : [...list, shot.src])} />
               <span>{shot.caption}</span>
             </button>
           ))}
-        </div>
+        </Carousel>
       </>}
     </div>
     {openShot !== null && <ZukLightbox shots={shots} index={Math.min(openShot, shots.length - 1)} onIndex={setOpenShot} onClose={() => setOpenShot(null)} />}
